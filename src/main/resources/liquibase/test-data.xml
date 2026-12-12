@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="test-users" author="Knyazev">
+        <insert tableName="users">
+            <column name="id" valueNumeric="1"/>
+            <column name="username" value="ivanov"/>
+            <column name="email" value="ivanov@example.com"/>
+            <column name="password" value="$2a$10$6pERn.YH8nUYx7ISEYgE2uyzToFi1nv2.8irs/IjQtbgCh99Wjl1K"/>
+            <column name="created_at" valueDate="2026-12-01T10:00:00"/>
+        </insert>
+        <insert tableName="users">
+            <column name="id" valueNumeric="2"/>
+            <column name="username" value="petrov"/>
+            <column name="email" value="petrov@example.com"/>
+            <column name="password" value="$2a$10$6pERn.YH8nUYx7ISEYgE2uyzToFi1nv2.8irs/IjQtbgCh99Wjl1K"/>
+            <column name="created_at" valueDate="2026-12-02T11:00:00"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="test-events" author="Knyazev">
+        <insert tableName="events">
+            <column name="id" valueNumeric="1"/>
+            <column name="user_id" valueNumeric="1"/>
+            <column name="title" value="Встреча с командой"/>
+            <column name="description" value="Обсуждение планов на неделю"/>
+            <column name="event_datetime" valueDate="2026-12-15T10:00:00"/>
+            <column name="created_at" valueDate="2026-12-01T10:00:00"/>
+            <column name="updated_at" valueDate="2026-12-01T10:00:00"/>
+        </insert>
+        <insert tableName="events">
+            <column name="id" valueNumeric="2"/>
+            <column name="user_id" valueNumeric="1"/>
+            <column name="title" value="Созвон с заказчиком"/>
+            <column name="description" value="Демонстрация промежуточного результата"/>
+            <column name="event_datetime" valueDate="2026-12-20T18:30:00"/>
+            <column name="created_at" valueDate="2026-12-02T12:00:00"/>
+            <column name="updated_at" valueDate="2026-12-02T12:00:00"/>
+        </insert>
+        <insert tableName="events">
+            <column name="id" valueNumeric="3"/>
+            <column name="user_id" valueNumeric="2"/>
+            <column name="title" value="День рождения"/>
+            <column name="description" value="Поздравить друга"/>
+            <column name="event_datetime" valueDate="2027-01-10T09:00:00"/>
+            <column name="created_at" valueDate="2026-12-03T13:00:00"/>
+            <column name="updated_at" valueDate="2026-12-03T13:00:00"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="test-reminders" author="Knyazev">
+        <insert tableName="reminders">
+            <column name="id" valueNumeric="1"/>
+            <column name="event_id" valueNumeric="1"/>
+            <column name="remind_at" valueDate="2026-12-15T09:30:00"/>
+            <column name="message" value="Через 30 минут встреча с командой"/>
+            <column name="email_sent" valueBoolean="false"/>
+            <column name="browser_notified" valueBoolean="false"/>
+            <column name="created_at" valueDate="2026-12-01T10:00:00"/>
+        </insert>
+        <insert tableName="reminders">
+            <column name="id" valueNumeric="2"/>
+            <column name="event_id" valueNumeric="1"/>
+            <column name="remind_at" valueDate="2026-12-14T10:00:00"/>
+            <column name="message" value="Напоминание накануне встречи"/>
+            <column name="email_sent" valueBoolean="false"/>
+            <column name="browser_notified" valueBoolean="false"/>
+            <column name="created_at" valueDate="2026-12-01T10:00:00"/>
+        </insert>
+        <insert tableName="reminders">
+            <column name="id" valueNumeric="3"/>
+            <column name="event_id" valueNumeric="2"/>
+            <column name="remind_at" valueDate="2026-12-20T18:00:00"/>
+            <column name="message" value="Созвон с заказчиком через 30 минут"/>
+            <column name="email_sent" valueBoolean="false"/>
+            <column name="browser_notified" valueBoolean="false"/>
+            <column name="created_at" valueDate="2026-12-02T12:00:00"/>
+        </insert>
+        <insert tableName="reminders">
+            <column name="id" valueNumeric="4"/>
+            <column name="event_id" valueNumeric="3"/>
+            <column name="remind_at" valueDate="2026-12-01T09:00:00"/>
+            <column name="message" value="Просроченное напоминание для проверки планировщика"/>
+            <column name="email_sent" valueBoolean="false"/>
+            <column name="browser_notified" valueBoolean="false"/>
+            <column name="created_at" valueDate="2026-12-03T13:00:00"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="reset-sequences" author="Knyazev">
+        <sql>SELECT setval('users_id_seq', (SELECT MAX(id) FROM users), true);</sql>
+        <sql>SELECT setval('events_id_seq', (SELECT MAX(id) FROM events), true);</sql>
+        <sql>SELECT setval('reminders_id_seq', (SELECT MAX(id) FROM reminders), true);</sql>
+    </changeSet>
+
+</databaseChangeLog>
