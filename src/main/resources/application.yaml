@@ -12,6 +12,7 @@ spring:
     driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     show-sql: true
@@ -24,3 +25,7 @@ spring:
   liquibase:
     change-log: classpath:liquibase/master-changelog.xml
     enabled: true
+
+logging:
+  charset:
+    console: UTF-8
