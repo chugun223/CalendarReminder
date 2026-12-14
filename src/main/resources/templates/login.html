@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в CalendarReminder</title>
+</head>
+<body>
+<h1>Вход</h1>
+
+<div th:if="${param.error}">
+    <p>Неверный логин или пароль</p>
+</div>
+<div th:if="${param.logout}">
+    <p>Вы вышли из системы</p>
+</div>
+<div th:if="${param.registered}">
+    <p>Регистрация прошла успешно. Войдите в систему.</p>
+</div>
+
+<form th:action="@{/login}" method="post">
+    <div>
+        <label>Логин: <input type="text" name="username" autocomplete="username" required autofocus/></label>
+    </div>
+    <div>
+        <label>Пароль: <input type="password" name="password" autocomplete="current-password" required/></label>
+    </div>
+    <div>
+        <button type="submit">Войти</button>
+    </div>
+</form>
+
+<p><a th:href="@{/registration}">Регистрация</a></p>
+<p><a th:href="@{/swagger-ui.html}">Swagger UI</a></p>
+</body>
+</html>
