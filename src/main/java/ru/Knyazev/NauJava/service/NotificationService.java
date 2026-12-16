@@ -11,6 +11,7 @@ import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.NotFoundException;
 import ru.Knyazev.NauJava.repository.ReminderRepository;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,11 +23,12 @@ public class NotificationService {
     private final ReminderRepository reminderRepository;
     private final UserService userService;
     private final DtoMapper dtoMapper;
+    private final Clock clock;
 
     public List<PendingNotificationResponse> getPending() {
         User user = userService.getCurrentUser();
 
-        return reminderRepository.findPendingForUser(user.getId(), LocalDateTime.now()).stream()
+        return reminderRepository.findPendingForUser(user.getId(), LocalDateTime.now(clock)).stream()
                 .map(dtoMapper::toPendingNotificationResponse)
                 .toList();
     }

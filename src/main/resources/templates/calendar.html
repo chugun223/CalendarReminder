@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Календарь — CalendarReminder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="brand">CalendarReminder</div>
+    <div class="user-box">
+        <span>Вы вошли как <strong th:text="${username}">пользователь</strong></span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-secondary btn-small">Выйти</button>
+        </form>
+    </div>
+</header>
+
+<main class="layout">
+    <section class="panel">
+        <div class="panel-header">
+            <h2>События</h2>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/calendar}" method="get" class="filter-form">
+            <label>Название
+                <input type="text" name="title" th:value="${filterTitle}" maxlength="200"
+                       placeholder="Поиск по названию">
+            </label>
+            <label>С даты и времени
+                <input type="datetime-local" name="from" th:value="${filterFrom}">
+            </label>
+            <label>По дату и время
+                <input type="datetime-local" name="to" th:value="${filterTo}">
+            </label>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Найти</button>
+                <a th:href="@{/calendar}" class="btn btn-secondary">Сбросить</a>
+            </div>
+        </form>
+
+        <div th:if="${editingEventId != null}" class="form-card">
+            <h3>Редактирование события</h3>
+            <form th:action="@{/calendar/events/{id}(id=${editingEventId})}"
+                  th:object="${editEventForm}" method="post" class="stack-form">
+                <label class="form-field">Название
+                    <input type="text" th:field="*{title}" maxlength="200" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </label>
+                <label class="form-field">Описание
+                    <textarea th:field="*{description}" maxlength="2000" rows="2"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}"
+                          th:errors="*{description}"></span>
+                </label>
+                <label class="form-field">Дата и время
+                    <input type="datetime-local" th:field="*{eventDateTime}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('eventDateTime')}"
+                          th:errors="*{eventDateTime}"></span>
+                </label>
+                <div class="form-actions">
+                    <a th:href="@{/calendar(eventId=${editingEventId})}" class="btn btn-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+
+        <details th:if="${editingEventId == null}" class="form-block" th:open="${createEventError != null}">
+            <summary>Новое событие</summary>
+            <form th:action="@{/calendar/events}" th:object="${createEventForm}" method="post" class="stack-form">
+                <label class="form-field">Название
+                    <input type="text" th:field="*{title}" maxlength="200" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </label>
+                <label class="form-field">Описание
+                    <textarea th:field="*{description}" maxlength="2000" rows="2"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}"
+                          th:errors="*{description}"></span>
+                </label>
+                <label class="form-field">Дата и время
+                    <input type="datetime-local" th:field="*{eventDateTime}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('eventDateTime')}"
+                          th:errors="*{eventDateTime}"></span>
+                </label>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Создать событие</button>
+                </div>
+            </form>
+        </details>
+
+        <div class="event-list">
+            <p th:if="${#lists.isEmpty(events)}" class="empty">События не найдены</p>
+            <article th:each="event : ${events}" class="event-card"
+                     th:classappend="${event.id == selectedEventId} ? ' selected'">
+                <div class="event-content">
+                    <h3 class="event-title" th:text="${event.title}">Название</h3>
+                    <p class="event-date" th:text="${#temporals.format(event.eventDateTime, 'dd.MM.yyyy HH:mm')}">
+                        дата</p>
+                    <p class="event-description" th:if="${event.description != null and !event.description.isBlank()}"
+                       th:text="${event.description}">описание</p>
+                </div>
+                <div class="event-actions">
+                    <a class="btn btn-small btn-secondary"
+                       th:href="@{/calendar(eventId=${event.id})}">Напоминания</a>
+                    <a class="btn btn-small btn-secondary"
+                       th:href="@{/calendar(eventId=${event.id}, editEventId=${event.id})}">Редактировать</a>
+                    <form th:action="@{/calendar/events/{id}/delete(id=${event.id})}" method="post"
+                          class="inline-form" onsubmit="return confirm('Удалить событие и все его напоминания?');">
+                        <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 th:text="${selectedEvent != null ? 'Напоминания: ' + selectedEvent.title : 'Напоминания'}">
+                Напоминания</h2>
+        </div>
+
+        <p th:if="${selectedEvent == null}" class="hint">Выберите событие, чтобы увидеть его напоминания.</p>
+
+        <th:block th:if="${selectedEvent != null}">
+            <div class="reminder-list">
+                <p th:if="${#lists.isEmpty(reminders)}" class="empty">У события пока нет напоминаний</p>
+                <article th:each="reminder : ${reminders}" class="reminder-card">
+                    <div class="reminder-head">
+                        <span class="reminder-date"
+                              th:text="${#temporals.format(reminder.remindAt, 'dd.MM.yyyy HH:mm')}">дата</span>
+                        <div class="reminder-actions">
+                            <a class="btn btn-small btn-secondary"
+                               th:href="@{/calendar(eventId=${selectedEvent.id}, editReminderId=${reminder.id})}">Редактировать</a>
+                            <form th:action="@{/calendar/events/{eventId}/reminders/{reminderId}/delete(eventId=${selectedEvent.id}, reminderId=${reminder.id})}"
+                                  method="post" class="inline-form" onsubmit="return confirm('Удалить напоминание?');">
+                                <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="reminder-message" th:text="${reminder.message}">текст</p>
+                    <p class="reminder-status"
+                       th:text="${'Email: ' + (reminder.emailSent ? 'отправлено' : 'не отправлено') + ' · Браузер: ' + (reminder.browserNotified ? 'показано' : 'не показано')}">
+                        статус</p>
+                </article>
+            </div>
+
+            <div th:if="${editingReminderId != null}" class="form-card">
+                <h3>Редактирование напоминания</h3>
+                <form th:action="@{/calendar/events/{eventId}/reminders/{reminderId}(eventId=${selectedEvent.id}, reminderId=${editingReminderId})}"
+                      th:object="${editReminderForm}" method="post" class="stack-form">
+                    <label class="form-field">Время напоминания
+                        <input type="datetime-local" th:field="*{remindAt}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('remindAt')}"
+                              th:errors="*{remindAt}"></span>
+                    </label>
+                    <label class="form-field">Текст напоминания
+                        <textarea th:field="*{message}" maxlength="500" rows="2" required></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('message')}"
+                              th:errors="*{message}"></span>
+                    </label>
+                    <div class="form-actions">
+                        <a th:href="@{/calendar(eventId=${selectedEvent.id})}" class="btn btn-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+
+            <details th:if="${editingReminderId == null}" class="form-block"
+                     th:open="${createReminderError != null}">
+                <summary>Добавить напоминание</summary>
+                <form th:action="@{/calendar/events/{eventId}/reminders(eventId=${selectedEvent.id})}"
+                      th:object="${createReminderForm}" method="post" class="stack-form">
+                    <label class="form-field">Время напоминания
+                        <input type="datetime-local" th:field="*{remindAt}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('remindAt')}"
+                              th:errors="*{remindAt}"></span>
+                    </label>
+                    <label class="form-field">Текст напоминания
+                        <textarea th:field="*{message}" maxlength="500" rows="2" required></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('message')}"
+                              th:errors="*{message}"></span>
+                    </label>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </details>
+        </th:block>
+    </section>
+</main>
+</body>
+</html>

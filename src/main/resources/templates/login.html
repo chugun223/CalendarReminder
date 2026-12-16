@@ -2,34 +2,33 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Вход в CalendarReminder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — CalendarReminder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
-<h1>Вход</h1>
-
-<div th:if="${param.error}">
-    <p>Неверный логин или пароль</p>
-</div>
-<div th:if="${param.logout}">
-    <p>Вы вышли из системы</p>
-</div>
-<div th:if="${param.registered}">
-    <p>Регистрация прошла успешно. Войдите в систему.</p>
-</div>
-
-<form th:action="@{/login}" method="post">
-    <div>
-        <label>Логин: <input type="text" name="username" autocomplete="username" required autofocus/></label>
+<body class="auth-page">
+<main class="auth-card">
+    <div class="auth-brand">
+        <h1>CalendarReminder</h1>
+        <p class="auth-subtitle">Личный календарь событий и напоминаний</p>
     </div>
-    <div>
-        <label>Пароль: <input type="password" name="password" autocomplete="current-password" required/></label>
-    </div>
-    <div>
-        <button type="submit">Войти</button>
-    </div>
-</form>
 
-<p><a th:href="@{/registration}">Регистрация</a></p>
-<p><a th:href="@{/swagger-ui.html}">Swagger UI</a></p>
+    <div th:if="${param.error}" class="alert alert-error">Неверный логин или пароль</div>
+    <div th:if="${param.logout}" class="alert alert-success">Вы вышли из системы</div>
+    <div th:if="${param.registered}" class="alert alert-success">Регистрация прошла успешно. Войдите в систему.</div>
+
+    <form th:action="@{/login}" method="post" class="stack-form">
+        <label class="form-field">Логин
+            <input type="text" name="username" autocomplete="username" placeholder="Введите логин" required autofocus>
+        </label>
+        <label class="form-field">Пароль
+            <input type="password" name="password" autocomplete="current-password" placeholder="Введите пароль" required>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+    </form>
+
+    <p class="auth-footer">Нет аккаунта? <a th:href="@{/registration}">Зарегистрироваться</a></p>
+    <p class="auth-footer auth-footer-muted"><a th:href="@{/swagger-ui.html}">Swagger UI</a></p>
+</main>
 </body>
 </html>

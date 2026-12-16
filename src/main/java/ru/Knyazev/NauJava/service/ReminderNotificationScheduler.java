@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import ru.Knyazev.NauJava.entity.Reminder;
 import ru.Knyazev.NauJava.repository.ReminderRepository;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,15 +16,18 @@ import java.util.List;
 public class ReminderNotificationScheduler {
     private final ReminderRepository reminderRepository;
     private final MailService mailService;
+    private final Clock clock;
 
-    public ReminderNotificationScheduler(ReminderRepository reminderRepository, MailService mailService) {
+    public ReminderNotificationScheduler(ReminderRepository reminderRepository, MailService mailService, Clock clock) {
         this.reminderRepository = reminderRepository;
         this.mailService = mailService;
+        this.clock = clock;
     }
 
     @Scheduled(fixedDelayString = "60000", initialDelayString = "10000")
     public void dispatchDueReminders() {
-        List<Reminder> dueReminders = reminderRepository.findByRemindAtLessThanEqualAndEmailSentFalse(LocalDateTime.now());
+        List<Reminder> dueReminders = reminderRepository
+                .findByRemindAtLessThanEqualAndEmailSentFalse(LocalDateTime.now(clock));
 
         if (dueReminders.isEmpty()) {
             return;

@@ -2,33 +2,39 @@
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Регистрация в CalendarReminder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — CalendarReminder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
-<h1>Регистрация</h1>
-
-<form th:action="@{/registration}" th:object="${registrationRequest}" method="post">
-    <div th:if="${#fields.hasGlobalErrors()}">
-        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+<body class="auth-page">
+<main class="auth-card">
+    <div class="auth-brand">
+        <h1>CalendarReminder</h1>
+        <p class="auth-subtitle">Регистрация нового пользователя</p>
     </div>
 
-    <div>
-        <label>Логин: <input type="text" th:field="*{username}" autocomplete="username" required/></label>
-        <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-    </div>
-    <div>
-        <label>Email: <input type="email" th:field="*{email}" autocomplete="email" required/></label>
-        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-    </div>
-    <div>
-        <label>Пароль: <input type="password" th:field="*{password}" autocomplete="new-password" required/></label>
-        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-    </div>
-    <div>
-        <button type="submit">Зарегистрироваться</button>
-    </div>
-</form>
+    <form th:action="@{/registration}" th:object="${registrationRequest}" method="post" class="stack-form">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error">
+            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+        </div>
+        <label class="form-field">Логин
+            <input type="text" th:field="*{username}" autocomplete="username"
+                   placeholder="Латиница, цифры и _" required>
+            <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </label>
+        <label class="form-field">Email
+            <input type="email" th:field="*{email}" autocomplete="email" placeholder="you@example.com" required>
+            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </label>
+        <label class="form-field">Пароль
+            <input type="password" th:field="*{password}" autocomplete="new-password"
+                   placeholder="Минимум 8 символов" required>
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+    </form>
 
-<p><a th:href="@{/login}">У меня уже есть аккаунт</a></p>
+    <p class="auth-footer">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+</main>
 </body>
 </html>

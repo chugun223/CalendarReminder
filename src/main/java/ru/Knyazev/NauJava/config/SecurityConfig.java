@@ -64,7 +64,7 @@ public class SecurityConfig {
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/swagger-ui.html", true)
+                        .defaultSuccessUrl("/calendar", true)
                         .failureUrl("/login?error")
                         .permitAll()
                 )
