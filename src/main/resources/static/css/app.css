@@ -310,6 +310,7 @@ textarea {
 }
 
 .event-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
@@ -317,11 +318,37 @@ textarea {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: #ffffff;
+    cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .event-card:hover {
     border-color: #93c5fd;
+}
+
+.event-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
+
+.event-link:focus-visible {
+    outline: none;
+}
+
+.event-card:has(.event-link:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.event-card:hover .event-link {
+    color: var(--primary);
 }
 
 .event-card.selected {
@@ -362,6 +389,18 @@ textarea {
     display: flex;
     gap: 0.4rem;
     flex-wrap: wrap;
+}
+
+.event-actions {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.event-actions a,
+.event-actions button,
+.event-actions form {
+    pointer-events: auto;
 }
 
 .reminder-card {

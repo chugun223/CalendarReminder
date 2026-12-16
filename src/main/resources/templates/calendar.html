@@ -99,15 +99,16 @@
             <article th:each="event : ${events}" class="event-card"
                      th:classappend="${event.id == selectedEventId} ? ' selected'">
                 <div class="event-content">
-                    <h3 class="event-title" th:text="${event.title}">Название</h3>
+                    <h3 class="event-title">
+                        <a class="event-link" th:href="@{/calendar(eventId=${event.id})}"
+                           th:text="${event.title}">Название</a>
+                    </h3>
                     <p class="event-date" th:text="${#temporals.format(event.eventDateTime, 'dd.MM.yyyy HH:mm')}">
                         дата</p>
                     <p class="event-description" th:if="${event.description != null and !event.description.isBlank()}"
                        th:text="${event.description}">описание</p>
                 </div>
                 <div class="event-actions">
-                    <a class="btn btn-small btn-secondary"
-                       th:href="@{/calendar(eventId=${event.id})}">Напоминания</a>
                     <a class="btn btn-small btn-secondary"
                        th:href="@{/calendar(eventId=${event.id}, editEventId=${event.id})}">Редактировать</a>
                     <form th:action="@{/calendar/events/{id}/delete(id=${event.id})}" method="post"
