@@ -50,6 +50,7 @@ button, input, textarea {
 .user-box {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.75rem;
     font-size: 0.95rem;
 }
@@ -396,6 +397,12 @@ textarea {
     margin: 0;
     color: var(--muted);
     font-size: 0.78rem;
+    transition: color 0.2s ease;
+}
+
+.reminder-status.status-updated {
+    color: #15803d;
+    font-weight: 600;
 }
 
 .alert > div,
@@ -478,4 +485,63 @@ textarea {
 
 .auth-footer-muted {
     font-size: 0.82rem;
+}
+
+.toast-container {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: min(360px, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+    animation: toast-in 0.2s ease-out;
+}
+
+.toast-message {
+    white-space: pre-line;
+    font-size: 0.85rem;
+}
+
+.toast-success {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.toast-error {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.toast-notification {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }

@@ -10,6 +10,9 @@
 <header class="app-header">
     <div class="brand">CalendarReminder</div>
     <div class="user-box">
+        <button id="enable-notifications-btn" type="button" class="btn btn-secondary btn-small">
+            Включить уведомления в браузере
+        </button>
         <span>Вы вошли как <strong th:text="${username}">пользователь</strong></span>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="btn btn-secondary btn-small">Выйти</button>
@@ -125,9 +128,11 @@
         <p th:if="${selectedEvent == null}" class="hint">Выберите событие, чтобы увидеть его напоминания.</p>
 
         <th:block th:if="${selectedEvent != null}">
-            <div class="reminder-list">
+            <div class="reminder-list" id="reminders-list"
+                 th:attr="data-event-id=${selectedEvent != null ? selectedEvent.id : ''}">
                 <p th:if="${#lists.isEmpty(reminders)}" class="empty">У события пока нет напоминаний</p>
-                <article th:each="reminder : ${reminders}" class="reminder-card">
+                <article th:each="reminder : ${reminders}" class="reminder-card"
+                         th:attr="data-reminder-id=${reminder.id}">
                     <div class="reminder-head">
                         <span class="reminder-date"
                               th:text="${#temporals.format(reminder.remindAt, 'dd.MM.yyyy HH:mm')}">дата</span>
@@ -142,6 +147,7 @@
                     </div>
                     <p class="reminder-message" th:text="${reminder.message}">текст</p>
                     <p class="reminder-status"
+                       th:attr="data-email-sent=${reminder.emailSent},data-browser-notified=${reminder.browserNotified}"
                        th:text="${'Email: ' + (reminder.emailSent ? 'отправлено' : 'не отправлено') + ' · Браузер: ' + (reminder.browserNotified ? 'показано' : 'не показано')}">
                         статус</p>
                 </article>
@@ -191,5 +197,9 @@
         </th:block>
     </section>
 </main>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script th:src="@{/js/notifications.js}" src="/js/notifications.js"></script>
 </body>
 </html>
