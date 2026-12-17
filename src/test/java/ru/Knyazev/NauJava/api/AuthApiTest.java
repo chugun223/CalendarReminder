@@ -23,7 +23,10 @@ class AuthApiTest extends ApiTestBase {
 
     @Test
     void loginAndCurrentUserWorks() {
-        String sessionId = login("ivanov", "password");
+        String username = uniqueUsername("login");
+        registerUser(username);
+
+        String sessionId = login(username);
 
         given()
                 .cookie("JSESSIONID", sessionId)
@@ -31,16 +34,19 @@ class AuthApiTest extends ApiTestBase {
                 .get("/api/auth/me")
         .then()
                 .statusCode(200)
-                .body("username", equalTo("ivanov"))
-                .body("email", equalTo("ivanov@example.com"));
+                .body("username", equalTo(username))
+                .body("email", equalTo(emailFor(username)));
     }
 
     @Test
     void loginWithWrongPasswordRedirectsToError() {
+        String username = uniqueUsername("wrongpass");
+        registerUser(username);
+
         given()
                 .redirects().follow(false)
                 .contentType(ContentType.URLENC)
-                .formParam("username", "ivanov")
+                .formParam("username", username)
                 .formParam("password", "wrong-password")
         .when()
                 .post("/login")
@@ -57,7 +63,9 @@ class AuthApiTest extends ApiTestBase {
 
     @Test
     void logoutInvalidatesSession() {
-        String sessionId = login("ivanov", "password");
+        String username = uniqueUsername("logout");
+        registerUser(username);
+        String sessionId = login(username);
 
         given()
                 .cookie("JSESSIONID", sessionId)
