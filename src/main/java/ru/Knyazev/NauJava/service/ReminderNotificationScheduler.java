@@ -8,7 +8,8 @@ import ru.Knyazev.NauJava.entity.Reminder;
 import ru.Knyazev.NauJava.repository.ReminderRepository;
 
 import java.time.Clock;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 
 @Slf4j
@@ -26,8 +27,10 @@ public class ReminderNotificationScheduler {
 
     @Scheduled(fixedDelayString = "60000", initialDelayString = "10000")
     public void dispatchDueReminders() {
-        List<Reminder> dueReminders = reminderRepository
-                .findByRemindAtLessThanEqualAndEmailSentFalse(LocalDateTime.now(clock));
+        Instant now = clock.instant();
+        List<Reminder> dueReminders = reminderRepository.findUnsentWithEventAndUser().stream()
+                .filter(reminder -> isDue(reminder, now))
+                .toList();
 
         if (dueReminders.isEmpty()) {
             return;
@@ -37,5 +40,10 @@ public class ReminderNotificationScheduler {
         for (Reminder reminder : dueReminders) {
             mailService.sendReminderEmail(reminder.getId());
         }
+    }
+
+    private boolean isDue(Reminder reminder, Instant now) {
+        ZoneId zone = ZoneId.of(reminder.getEvent().getUser().getTimezone());
+        return !reminder.getRemindAt().atZone(zone).toInstant().isAfter(now);
     }
 }

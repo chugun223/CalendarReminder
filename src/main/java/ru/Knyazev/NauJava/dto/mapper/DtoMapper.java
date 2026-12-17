@@ -21,6 +21,7 @@ public class DtoMapper {
                 .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
+                .timezone(user.getTimezone())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

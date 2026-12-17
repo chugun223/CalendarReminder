@@ -35,7 +35,34 @@ class AuthApiTest extends ApiTestBase {
         .then()
                 .statusCode(200)
                 .body("username", equalTo(username))
-                .body("email", equalTo(emailFor(username)));
+                .body("email", equalTo(emailFor(username)))
+                .body("timezone", equalTo("UTC"));
+    }
+
+    @Test
+    void userCanChangeTimezone() {
+        String username = uniqueUsername("timezone");
+        registerUser(username);
+        String sessionId = login(username);
+
+        given()
+                .cookie("JSESSIONID", sessionId)
+                .redirects().follow(false)
+                .contentType(ContentType.URLENC)
+                .formParam("timezone", "Asia/Yekaterinburg")
+        .when()
+                .post("/calendar/timezone")
+        .then()
+                .statusCode(302)
+                .header("Location", endsWith("/calendar"));
+
+        given()
+                .cookie("JSESSIONID", sessionId)
+        .when()
+                .get("/api/auth/me")
+        .then()
+                .statusCode(200)
+                .body("timezone", equalTo("Asia/Yekaterinburg"));
     }
 
     @Test

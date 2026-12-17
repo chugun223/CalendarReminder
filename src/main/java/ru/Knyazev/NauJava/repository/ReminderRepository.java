@@ -17,7 +17,14 @@ public interface ReminderRepository extends JpaRepository<Reminder, Long> {
 
     Reminder findByIdAndEventUserId(Long id, Long userId);
 
-    List<Reminder> findByRemindAtLessThanEqualAndEmailSentFalse(LocalDateTime now);
+    @Query("""
+            SELECT r FROM Reminder r
+            JOIN FETCH r.event e
+            JOIN FETCH e.user
+            WHERE r.emailSent = false
+            ORDER BY r.remindAt ASC
+            """)
+    List<Reminder> findUnsentWithEventAndUser();
 
     @Query("""
             SELECT r FROM Reminder r

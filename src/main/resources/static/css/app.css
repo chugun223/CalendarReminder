@@ -59,6 +59,35 @@ button, input, textarea {
     margin: 0;
 }
 
+.timezone-form {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.timezone-form label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.timezone-form select {
+    max-width: 220px;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.timezone-form select option {
+    background: #ffffff;
+    color: var(--text);
+}
+
 .app-header .btn-secondary {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;

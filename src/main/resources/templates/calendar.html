@@ -10,6 +10,17 @@
 <header class="app-header">
     <div class="brand">CalendarReminder</div>
     <div class="user-box">
+        <form th:action="@{/calendar/timezone}" method="post" class="timezone-form">
+            <input type="hidden" name="eventId" th:if="${selectedEventId != null}" th:value="${selectedEventId}">
+            <label>Часовой пояс
+                <select name="timezone" onchange="this.form.submit()">
+                    <option th:each="zone : ${timezones}"
+                            th:value="${zone}"
+                            th:text="${zone}"
+                            th:selected="${zone == currentTimezone}"></option>
+                </select>
+            </label>
+        </form>
         <button id="enable-notifications-btn" type="button" class="btn btn-secondary btn-small">
             Включить уведомления в браузере
         </button>

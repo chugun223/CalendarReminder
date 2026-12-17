@@ -14,8 +14,11 @@ import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.ConflictException;
 import ru.Knyazev.NauJava.exception.ForbiddenException;
 import ru.Knyazev.NauJava.exception.NotFoundException;
+import ru.Knyazev.NauJava.exception.ValidationException;
 import ru.Knyazev.NauJava.repository.UserRepository;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.Locale;
 
 @Slf4j
@@ -23,6 +26,8 @@ import java.util.Locale;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
+
+    private static final String DEFAULT_TIMEZONE = "UTC";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -43,6 +48,7 @@ public class UserService {
                 .username(username)
                 .email(email)
                 .password(passwordEncoder.encode(request.getPassword()))
+                .timezone(DEFAULT_TIMEZONE)
                 .build();
 
         try {
@@ -71,5 +77,26 @@ public class UserService {
         }
 
         return user;
+    }
+
+    @Transactional
+    public User updateTimezone(String timezone) {
+        User user = getCurrentUser();
+
+        if (timezone == null || timezone.isBlank()) {
+            throw new ValidationException("Укажите часовой пояс");
+        }
+
+        String normalized = timezone.trim();
+        try {
+            ZoneId.of(normalized);
+        } catch (DateTimeException exception) {
+            throw new ValidationException("Некорректный часовой пояс");
+        }
+
+        user.setTimezone(normalized);
+        User saved = userRepository.save(user);
+        log.info("Пользователь {} выбрал часовой пояс {}", saved.getUsername(), normalized);
+        return saved;
     }
 }

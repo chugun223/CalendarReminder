@@ -8,5 +8,6 @@
     <include file="create-users.xml" relativeToChangelogFile="true"/>
     <include file="create-events.xml" relativeToChangelogFile="true"/>
     <include file="create-reminders.xml" relativeToChangelogFile="true"/>
+    <include file="add-users-timezone.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

@@ -13,6 +13,7 @@ import ru.Knyazev.NauJava.repository.ReminderRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Slf4j
@@ -27,8 +28,9 @@ public class NotificationService {
 
     public List<PendingNotificationResponse> getPending() {
         User user = userService.getCurrentUser();
+        LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneId.of(user.getTimezone()));
 
-        return reminderRepository.findPendingForUser(user.getId(), LocalDateTime.now(clock)).stream()
+        return reminderRepository.findPendingForUser(user.getId(), now).stream()
                 .map(dtoMapper::toPendingNotificationResponse)
                 .toList();
     }

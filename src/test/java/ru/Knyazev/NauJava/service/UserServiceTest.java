@@ -17,6 +17,7 @@ import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.ConflictException;
 import ru.Knyazev.NauJava.exception.ForbiddenException;
 import ru.Knyazev.NauJava.exception.NotFoundException;
+import ru.Knyazev.NauJava.exception.ValidationException;
 import ru.Knyazev.NauJava.repository.UserRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,6 +68,7 @@ class UserServiceTest {
         assertEquals("ivanov", saved.getUsername());
         assertEquals("ivanov@example.com", saved.getEmail());
         assertEquals("hashed-password", saved.getPassword());
+        assertEquals("UTC", saved.getTimezone());
         verify(userRepository).save(saved);
     }
 
@@ -155,5 +157,38 @@ class UserServiceTest {
         when(userRepository.findByUsername("ghost")).thenReturn(null);
 
         assertThrows(NotFoundException.class, () -> userService.getCurrentUser());
+    }
+
+    @Test
+    void updateTimezoneValidatesAndSaves() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("ivanov");
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        User user = User.builder().id(1L).username("ivanov").timezone("UTC").build();
+        when(userRepository.findByUsername("ivanov")).thenReturn(user);
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User updated = userService.updateTimezone("  Asia/Yekaterinburg  ");
+
+        assertEquals("Asia/Yekaterinburg", updated.getTimezone());
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void updateTimezoneRejectsInvalidZone() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("ivanov");
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        User user = User.builder().id(1L).username("ivanov").timezone("UTC").build();
+        when(userRepository.findByUsername("ivanov")).thenReturn(user);
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> userService.updateTimezone("Not/AZone"));
+
+        assertEquals("Некорректный часовой пояс", exception.getMessage());
+        assertEquals("UTC", user.getTimezone());
+        verify(userRepository, never()).save(any(User.class));
     }
 }

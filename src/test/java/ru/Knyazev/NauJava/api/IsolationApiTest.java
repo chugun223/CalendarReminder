@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IsolationApiTest extends ApiTestBase {
-    private static final ZoneId APP_ZONE = ZoneId.of("Asia/Yekaterinburg");
+    private static final ZoneOffset DEFAULT_ZONE = ZoneOffset.UTC;
 
     private String firstUserSession;
     private String secondUserSession;
@@ -93,7 +93,7 @@ class IsolationApiTest extends ApiTestBase {
         long eventId = createEvent(firstUserSession, "Private event with reminder",
                 LocalDateTime.of(2026, 12, 20, 10, 0));
         long reminderId = createReminder(firstUserSession, eventId,
-                LocalDateTime.now(APP_ZONE).minusMinutes(5), "Private reminder");
+                LocalDateTime.now(DEFAULT_ZONE).minusMinutes(5), "Private reminder");
 
         given()
                 .cookie("JSESSIONID", secondUserSession)
@@ -148,9 +148,9 @@ class IsolationApiTest extends ApiTestBase {
     @Test
     void pendingNotificationsAreIsolatedBetweenUsers() {
         long eventId = createEvent(firstUserSession, "Private due event",
-                LocalDateTime.now(APP_ZONE).plusHours(2));
+                LocalDateTime.now(DEFAULT_ZONE).plusHours(2));
         long reminderId = createReminder(firstUserSession, eventId,
-                LocalDateTime.now(APP_ZONE).minusMinutes(5), "Private due reminder");
+                LocalDateTime.now(DEFAULT_ZONE).minusMinutes(5), "Private due reminder");
 
         List<Long> firstUserPending = extractIds(given()
                 .cookie("JSESSIONID", firstUserSession)

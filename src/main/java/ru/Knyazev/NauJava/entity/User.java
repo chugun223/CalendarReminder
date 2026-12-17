@@ -29,6 +29,10 @@ public class User {
     @Column(name = "password", nullable = false, length = 255)
     private String password;
 
+    @Builder.Default
+    @Column(name = "timezone", nullable = false, length = 64)
+    private String timezone = "UTC";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

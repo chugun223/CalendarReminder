@@ -16,7 +16,7 @@ import ru.Knyazev.NauJava.repository.ReminderRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +40,7 @@ class NotificationServiceTest {
 
     @BeforeEach
     void setUp() {
-        Clock clock = Clock.fixed(Instant.parse("2026-12-15T05:00:00Z"), ZoneId.of("Asia/Yekaterinburg"));
+        Clock clock = Clock.fixed(Instant.parse("2026-12-15T05:00:00Z"), ZoneOffset.UTC);
         notificationService = new NotificationService(reminderRepository, userService, new DtoMapper(), clock);
     }
 
@@ -99,6 +99,7 @@ class NotificationServiceTest {
                 .id(1L)
                 .username("ivanov")
                 .email("ivanov@example.com")
+                .timezone("Asia/Yekaterinburg")
                 .build();
     }
 

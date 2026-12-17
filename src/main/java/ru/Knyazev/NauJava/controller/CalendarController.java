@@ -15,16 +15,21 @@ import ru.Knyazev.NauJava.dto.request.EventRequest;
 import ru.Knyazev.NauJava.dto.request.ReminderRequest;
 import ru.Knyazev.NauJava.entity.Event;
 import ru.Knyazev.NauJava.entity.Reminder;
+import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.NotFoundException;
 import ru.Knyazev.NauJava.exception.ValidationException;
 import ru.Knyazev.NauJava.service.EventService;
 import ru.Knyazev.NauJava.service.ReminderService;
+import ru.Knyazev.NauJava.service.UserService;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 @Controller
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ public class CalendarController {
 
     private final EventService eventService;
     private final ReminderService reminderService;
+    private final UserService userService;
 
     @GetMapping("/calendar")
     public String calendar(@RequestParam(required = false) String title, @RequestParam(required = false) String from, @RequestParam(required = false) String to, @RequestParam(required = false) Long eventId, @RequestParam(required = false) Long editEventId, @RequestParam(required = false) Long editReminderId, Principal principal, Model model) {
@@ -116,6 +122,19 @@ public class CalendarController {
         }
     }
 
+    @PostMapping("/calendar/timezone")
+    public String updateTimezone(@RequestParam String timezone,
+                                 @RequestParam(required = false) Long eventId,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            userService.updateTimezone(timezone);
+            redirectAttributes.addFlashAttribute("successMessage", "Часовой пояс сохранён: " + timezone);
+        } catch (ValidationException exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return eventId != null ? "redirect:/calendar?eventId=" + eventId : "redirect:/calendar";
+    }
+
     @PostMapping("/calendar/events/{eventId}/reminders/{reminderId}/delete")
     public String deleteReminder(@PathVariable Long eventId, @PathVariable Long reminderId, RedirectAttributes redirectAttributes) {
         try {
@@ -129,6 +148,14 @@ public class CalendarController {
 
     private void populateCalendar(Model model, Principal principal, String title, String from, String to, Long eventId, Long editEventId, Long editReminderId) {
         model.addAttribute("username", principal.getName());
+
+        User currentUser = userService.getCurrentUser();
+        SortedSet<String> timezones = new TreeSet<>(ZoneId.getAvailableZoneIds());
+        timezones.removeIf(zone -> zone.startsWith("SystemV/"));
+        timezones.add(currentUser.getTimezone());
+        model.addAttribute("currentTimezone", currentUser.getTimezone());
+        model.addAttribute("timezones", timezones);
+
         model.addAttribute("filterTitle", title == null ? "" : title);
         model.addAttribute("filterFrom", from == null ? "" : from);
         model.addAttribute("filterTo", to == null ? "" : to);
