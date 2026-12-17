@@ -253,6 +253,8 @@ button, input, textarea {
 input[type="text"],
 input[type="email"],
 input[type="password"],
+input[type="date"],
+input[type="time"],
 input[type="datetime-local"],
 textarea {
     width: 100%;
@@ -553,6 +555,67 @@ textarea {
 
 .auth-footer-muted {
     font-size: 0.82rem;
+}
+
+.datetime-field {
+    width: 100%;
+}
+
+.datetime-display[readonly] {
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.modal-dialog {
+    width: min(440px, calc(100vw - 2rem));
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.modal-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.2rem 1.35rem;
+}
+
+.modal-body h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.modal-body p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+}
+
+.datetime-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+@media (max-width: 420px) {
+    .datetime-modal-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .toast-container {

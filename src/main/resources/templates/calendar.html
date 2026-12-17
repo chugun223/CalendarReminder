@@ -46,10 +46,18 @@
                        placeholder="Поиск по названию">
             </label>
             <label>С даты и времени
-                <input type="datetime-local" name="from" th:value="${filterFrom}">
+                <div class="datetime-field" data-datetime-field>
+                    <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                           data-datetime-display>
+                    <input type="hidden" name="from" th:value="${filterFrom}" data-datetime-value>
+                </div>
             </label>
             <label>По дату и время
-                <input type="datetime-local" name="to" th:value="${filterTo}">
+                <div class="datetime-field" data-datetime-field>
+                    <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                           data-datetime-display>
+                    <input type="hidden" name="to" th:value="${filterTo}" data-datetime-value>
+                </div>
             </label>
             <div class="filter-actions">
                 <button type="submit" class="btn btn-primary">Найти</button>
@@ -71,7 +79,11 @@
                           th:errors="*{description}"></span>
                 </label>
                 <label class="form-field">Дата и время
-                    <input type="datetime-local" th:field="*{eventDateTime}" required>
+                    <div class="datetime-field" data-datetime-field>
+                        <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                               data-datetime-display>
+                        <input type="hidden" th:field="*{eventDateTime}" data-datetime-value>
+                    </div>
                     <span class="field-error" th:if="${#fields.hasErrors('eventDateTime')}"
                           th:errors="*{eventDateTime}"></span>
                 </label>
@@ -95,7 +107,11 @@
                           th:errors="*{description}"></span>
                 </label>
                 <label class="form-field">Дата и время
-                    <input type="datetime-local" th:field="*{eventDateTime}" required>
+                    <div class="datetime-field" data-datetime-field>
+                        <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                               data-datetime-display>
+                        <input type="hidden" th:field="*{eventDateTime}" data-datetime-value>
+                    </div>
                     <span class="field-error" th:if="${#fields.hasErrors('eventDateTime')}"
                           th:errors="*{eventDateTime}"></span>
                 </label>
@@ -123,7 +139,8 @@
                     <a class="btn btn-small btn-secondary"
                        th:href="@{/calendar(eventId=${event.id}, editEventId=${event.id})}">Редактировать</a>
                     <form th:action="@{/calendar/events/{id}/delete(id=${event.id})}" method="post"
-                          class="inline-form" onsubmit="return confirm('Удалить событие и все его напоминания?');">
+                          class="inline-form"
+                          th:attr="data-confirm=${'Удалить событие «' + event.title + '» и все его напоминания?'}">
                         <button type="submit" class="btn btn-small btn-danger">Удалить</button>
                     </form>
                 </div>
@@ -152,7 +169,7 @@
                             <a class="btn btn-small btn-secondary"
                                th:href="@{/calendar(eventId=${selectedEvent.id}, editReminderId=${reminder.id})}">Редактировать</a>
                             <form th:action="@{/calendar/events/{eventId}/reminders/{reminderId}/delete(eventId=${selectedEvent.id}, reminderId=${reminder.id})}"
-                                  method="post" class="inline-form" onsubmit="return confirm('Удалить напоминание?');">
+                                  method="post" class="inline-form" data-confirm="Удалить напоминание?">
                                 <button type="submit" class="btn btn-small btn-danger">Удалить</button>
                             </form>
                         </div>
@@ -170,7 +187,11 @@
                 <form th:action="@{/calendar/events/{eventId}/reminders/{reminderId}(eventId=${selectedEvent.id}, reminderId=${editingReminderId})}"
                       th:object="${editReminderForm}" method="post" class="stack-form">
                     <label class="form-field">Время напоминания
-                        <input type="datetime-local" th:field="*{remindAt}" required>
+                        <div class="datetime-field" data-datetime-field>
+                            <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                                   data-datetime-display>
+                            <input type="hidden" th:field="*{remindAt}" data-datetime-value>
+                        </div>
                         <span class="field-error" th:if="${#fields.hasErrors('remindAt')}"
                               th:errors="*{remindAt}"></span>
                     </label>
@@ -192,7 +213,11 @@
                 <form th:action="@{/calendar/events/{eventId}/reminders(eventId=${selectedEvent.id})}"
                       th:object="${createReminderForm}" method="post" class="stack-form">
                     <label class="form-field">Время напоминания
-                        <input type="datetime-local" th:field="*{remindAt}" required>
+                        <div class="datetime-field" data-datetime-field>
+                            <input type="text" class="datetime-display" placeholder="дд.мм.гггг чч:мм" readonly
+                                   data-datetime-display>
+                            <input type="hidden" th:field="*{remindAt}" data-datetime-value>
+                        </div>
                         <span class="field-error" th:if="${#fields.hasErrors('remindAt')}"
                               th:errors="*{remindAt}"></span>
                     </label>
@@ -210,8 +235,38 @@
     </section>
 </main>
 
+<dialog id="delete-dialog" class="modal-dialog">
+    <div class="modal-body">
+        <h3>Удаление</h3>
+        <p id="delete-dialog-message">Вы уверены?</p>
+        <div class="modal-actions">
+            <button type="button" id="delete-dialog-cancel" class="btn btn-secondary">Отмена</button>
+            <button type="button" id="delete-dialog-confirm" class="btn btn-danger">Удалить</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="datetime-dialog" class="modal-dialog">
+    <form id="datetime-form" class="modal-body" method="dialog">
+        <h3>Дата и время</h3>
+        <div class="datetime-modal-grid">
+            <label class="form-field">Дата
+                <input type="date" id="datetime-date" required>
+            </label>
+            <label class="form-field">Время
+                <input type="time" id="datetime-time" required>
+            </label>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="datetime-cancel" class="btn btn-secondary">Отмена</button>
+            <button type="submit" class="btn btn-primary">ОК</button>
+        </div>
+    </form>
+</dialog>
+
 <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
+<script th:src="@{/js/ui.js}" src="/js/ui.js"></script>
 <script th:src="@{/js/notifications.js}" src="/js/notifications.js"></script>
 </body>
 </html>
