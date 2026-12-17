@@ -25,7 +25,7 @@ public class ReminderNotificationScheduler {
         this.clock = clock;
     }
 
-    @Scheduled(fixedDelayString = "60000", initialDelayString = "10000")
+    @Scheduled(fixedDelayString = "10000", initialDelayString = "10000")
     public void dispatchDueReminders() {
         Instant now = clock.instant();
         List<Reminder> dueReminders = reminderRepository.findUnsentWithEventAndUser().stream()

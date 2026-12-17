@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const POLL_INTERVAL_MS = 30000;
+    const POLL_INTERVAL_MS = 10000;
 
     const toastContainer = document.getElementById("toast-container");
     const enableButton = document.getElementById("enable-notifications-btn");
