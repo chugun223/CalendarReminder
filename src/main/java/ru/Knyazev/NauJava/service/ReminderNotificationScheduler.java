@@ -14,6 +14,7 @@ import java.util.List;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "app.mail.dispatch.enabled", havingValue = "true", matchIfMissing = true)
 public class ReminderNotificationScheduler {
     private final ReminderRepository reminderRepository;
     private final MailService mailService;
