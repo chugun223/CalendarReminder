@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +43,18 @@ class EventApiTest extends ApiTestBase {
 
         long eventId = createResponse.jsonPath().getLong("id");
         assertEquals(eventDateTime, LocalDateTime.parse(createResponse.jsonPath().getString("eventDateTime")));
+
+        Response autoReminderResponse = given()
+                .cookie("JSESSIONID", sessionId)
+        .when()
+                .get("/api/events/{eventId}/reminders", eventId);
+
+        autoReminderResponse.then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].message", equalTo("Test event"));
+        assertEquals(eventDateTime,
+                LocalDateTime.parse(autoReminderResponse.jsonPath().getString("[0].remindAt")));
 
         given()
                 .cookie("JSESSIONID", sessionId)

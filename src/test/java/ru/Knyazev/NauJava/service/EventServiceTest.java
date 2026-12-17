@@ -3,30 +3,38 @@ package ru.Knyazev.NauJava.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.Knyazev.NauJava.dto.request.EventRequest;
 import ru.Knyazev.NauJava.entity.Event;
+import ru.Knyazev.NauJava.entity.Reminder;
 import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.NotFoundException;
 import ru.Knyazev.NauJava.exception.ValidationException;
 import ru.Knyazev.NauJava.repository.EventRepository;
+import ru.Knyazev.NauJava.repository.ReminderRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
     @Mock
     private EventRepository eventRepository;
+
+    @Mock
+    private ReminderRepository reminderRepository;
 
     @Mock
     private UserService userService;
@@ -36,7 +44,7 @@ class EventServiceTest {
 
     @BeforeEach
     void setUp() {
-        eventService = new EventService(eventRepository, userService);
+        eventService = new EventService(eventRepository, reminderRepository, userService);
         user = User.builder().id(1L).username("ivanov").build();
     }
 
@@ -58,6 +66,15 @@ class EventServiceTest {
         assertEquals(eventDateTime, saved.getEventDateTime());
         assertSame(user, saved.getUser());
         verify(eventRepository).save(saved);
+
+        ArgumentCaptor<Reminder> reminderCaptor = ArgumentCaptor.forClass(Reminder.class);
+        verify(reminderRepository).save(reminderCaptor.capture());
+        Reminder reminder = reminderCaptor.getValue();
+        assertSame(saved, reminder.getEvent());
+        assertEquals(eventDateTime, reminder.getRemindAt());
+        assertEquals("Встреча", reminder.getMessage());
+        assertFalse(reminder.isEmailSent());
+        assertFalse(reminder.isBrowserNotified());
     }
 
     @Test
@@ -145,6 +162,7 @@ class EventServiceTest {
         assertEquals("Новое описание", updated.getDescription());
         assertEquals(newDateTime, updated.getEventDateTime());
         verify(eventRepository).save(event);
+        verifyNoInteractions(reminderRepository);
     }
 
     @Test

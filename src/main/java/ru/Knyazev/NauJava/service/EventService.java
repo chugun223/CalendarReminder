@@ -6,10 +6,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.Knyazev.NauJava.dto.request.EventRequest;
 import ru.Knyazev.NauJava.entity.Event;
+import ru.Knyazev.NauJava.entity.Reminder;
 import ru.Knyazev.NauJava.entity.User;
 import ru.Knyazev.NauJava.exception.NotFoundException;
 import ru.Knyazev.NauJava.exception.ValidationException;
 import ru.Knyazev.NauJava.repository.EventRepository;
+import ru.Knyazev.NauJava.repository.ReminderRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,6 +25,7 @@ public class EventService {
     private static final LocalDateTime MAX_DATE_TIME = LocalDateTime.of(2999, 12, 31, 23, 59, 59);
 
     private final EventRepository eventRepository;
+    private final ReminderRepository reminderRepository;
     private final UserService userService;
 
     @Transactional
@@ -37,7 +40,15 @@ public class EventService {
                 .build();
 
         Event saved = eventRepository.save(event);
-        log.info("Создано событие {} для пользователя {}", saved.getId(), user.getUsername());
+
+        reminderRepository.save(Reminder.builder()
+                .event(saved)
+                .remindAt(saved.getEventDateTime())
+                .message(saved.getTitle())
+                .build());
+
+        log.info("Создано событие {} и автоматическое напоминание для пользователя {}",
+                saved.getId(), user.getUsername());
         return saved;
     }
 
